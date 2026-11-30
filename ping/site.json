@@ -1,0 +1,1 @@
+{ "title": "Room ping", "description": "Latency between the people who have this page open.", "entry": "index.html", "permissions": ["space"] }
