@@ -1,7 +1,9 @@
 # hyperdoom
 
-UZDoom as a HyperBrowser site, alone or together (co-op, deathmatch). `./build.sh` writes `site/` from
-../uzdoom-wasm, branch `hyperbrowser` of github.com/tibocub/uzdoom-wasm (needs Docker).
+UZDoom as a [HyperBrowser](https://github.com/tibocub/HyperBrowser) app. Coop and PvP over P2P.
+
+`./build.sh` writes `site/` from ../uzdoom-wasm, branch `hyperbrowser` of [UZDoom](https://github.com/tibocub/uzdoom-wasm)
+(needs Docker).
 
 Publish it with the engine (it must stay running for others to download the app):
 
