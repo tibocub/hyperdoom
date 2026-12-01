@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperdoom</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="menu">
+  <header>
+    <h1>HYPERDOOM</h1>
+    <nav aria-label="Menu">
+      <button type="button" data-tab="play">Play</button>
+      <button type="button" data-tab="library">Library</button>
+      <button type="button" data-tab="lobbies">Lobbies</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+  <p id="status" role="status"></p>
+  <main></main>
+</div>
+<div id="game" hidden>
+  <canvas id="canvas" tabindex="-1"></canvas>
+  <button type="button" id="fullscreen">Fullscreen</button>
+  <p id="loading" role="status"></p>
+</div>
+</body>
+</html>

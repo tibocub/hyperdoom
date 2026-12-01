@@ -1,0 +1,66 @@
+/* HyperBrowser's pixel-exact minimalism, in the colours of Doom's menus and status bar. */
+@font-face { font-family: Cozette; src: url(fonts/cozette.woff2) format("woff2"); }
+@font-face { font-family: Cozette; font-weight: bold; src: url(fonts/cozette-bold.woff2) format("woff2"); }
+
+:root {
+  --bg: #100b08;
+  --panel: #1f1712;
+  --line: #6f5a43;
+  --text: #d9c3a5;
+  --dim: #9a846b;
+  --red: #c4160c;
+  --red-dark: #6e0d07;
+  --gold: #f3b31b;
+  --green: #6bdc4a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; border-radius: 0 !important; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/20px Cozette, monospace; }
+body { -webkit-font-smoothing: none; }
+
+#menu { max-width: 880px; margin: 0 auto; padding: 16px; }
+header { border-bottom: 2px solid var(--line); display: flex; flex-wrap: wrap; align-items: end; gap: 8px 24px; }
+h1 { margin: 0 0 4px; font-size: 39px; line-height: 39px; color: var(--red); text-shadow: 3px 3px 0 var(--red-dark); }
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav button { border-bottom: 0; box-shadow: none; padding: 4px 16px; }
+nav button[aria-current] { background: var(--line); color: var(--bg); font-weight: bold; }
+
+h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; color: var(--gold); }
+section { background: var(--panel); border: 2px solid var(--line); box-shadow: 4px 4px 0 #000; padding: 12px; margin: 0 4px 20px 0; }
+p { margin: 0 0 8px; }
+.dim { color: var(--dim); }
+.ok { color: var(--green); }
+.bad { color: var(--red); font-weight: bold; }
+.friend { color: var(--green); font-weight: bold; }
+#status { min-height: 20px; margin: 8px 0; color: var(--gold); }
+
+button, input, select { font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); padding: 2px 8px; min-height: 28px; }
+button { cursor: pointer; box-shadow: 2px 2px 0 #000; }
+button:hover:enabled { border-color: var(--gold); color: var(--gold); }
+button:active:enabled { transform: translate(2px, 2px); box-shadow: none; }
+button:disabled { color: var(--dim); border-style: dashed; cursor: default; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.big { background: var(--red-dark); border-color: var(--red); color: #fff; font-weight: bold; padding: 6px 32px; text-transform: uppercase; }
+button.big:hover:enabled { background: var(--red); }
+nav button:hover:enabled { color: var(--gold); }
+nav button[aria-current]:hover:enabled { color: var(--bg); }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row > .grow { flex: 1; min-width: 160px; }
+label { display: inline-flex; align-items: center; gap: 8px; }
+.columns { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 640px) { .columns { grid-template-columns: 1fr; } }
+
+ul { list-style: none; margin: 0 0 8px; padding: 0; }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #3a2d22; }
+li > .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick li { padding: 0; border: 0; margin-bottom: 4px; }
+.pick button { width: 100%; text-align: left; box-shadow: none; }
+.pick button[aria-current] { background: var(--red-dark); border-color: var(--red); color: #fff; }
+
+#game { position: fixed; inset: 0; background: #000; }
+canvas { width: 100vw; height: 100vh; display: block; image-rendering: pixelated; outline: 0; }
+#fullscreen { position: fixed; top: 8px; right: 8px; opacity: .45; }
+#fullscreen:hover, #fullscreen:focus-visible { opacity: 1; }
+#loading { position: fixed; left: 16px; bottom: 16px; margin: 0; color: var(--gold); }

@@ -1,8 +1,9 @@
 {
-  "title": "UZDoom",
+  "title": "Hyperdoom",
   "description": "Doom with Freedoom: alone, co-op or deathmatch. Bring your own WADs and mods.",
   "entry": "index.html",
   "permissions": [
-    "space"
+    "space",
+    "contacts"
   ]
 }
