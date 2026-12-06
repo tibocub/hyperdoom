@@ -1,0 +1,44 @@
+# Builds the site (./build.sh: UZDoom from the `hyperbrowser` branch of tibocub/uzdoom-wasm, with this repo's page) and puts
+# it in one archive, hyperdoom-site.tar.gz, on the release `site-latest`: HyperBrowser's apps:seed takes the app from there.
+# Triggers: manual dispatch, and a push of a `v*` tag.
+
+name: Publish the site
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hyperdoom
+
+      - uses: actions/checkout@v4
+        with:
+          repository: tibocub/uzdoom-wasm
+          ref: hyperbrowser
+          path: uzdoom-wasm
+
+      - name: Build
+        run: ./build.sh
+        working-directory: hyperdoom
+
+      - name: Pack
+        run: |
+          tar -czf hyperdoom-site.tar.gz -C hyperdoom/site .
+          ls -lh hyperdoom-site.tar.gz
+
+      - name: Publish on the release site-latest
+        working-directory: hyperdoom
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view site-latest >/dev/null 2>&1 || gh release create site-latest --title "Site" --notes "The site, built: hyperdoom-site.tar.gz. Replaced by every run of the workflow."
+          gh release upload site-latest ../hyperdoom-site.tar.gz --clobber
