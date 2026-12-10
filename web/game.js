@@ -17,11 +17,16 @@ function guardAudio () {
 const ASSETS = ['uzdoom.pk3', 'game_support.pk3', 'brightmaps.pk3', 'lights.pk3', 'game_widescreen_gfx.pk3',
   'soundfonts/uzdoom.sf2', 'fm_banks/GENMIDI.GS.wopl', 'fm_banks/gs-by-papiezak-and-sneakernets.wopn']
 const HOME = '/profile'
+// The engine uses threads, which need a page that is cross-origin isolated; Android's WebView never is. There, the
+// build without threads (st/): the same game, so players of both builds can play together.
+const ENGINE = window.crossOriginIsolated ? '' : 'st/'
 
 function loadEngine (canvas, onExit, onStatus) {
   return new Promise((resolve, reject) => {
     const Module = {
       canvas,
+      // st/ has no data package of its own: it is the same one as the threaded engine's
+      locateFile: (file, prefix) => file.endsWith('.data') ? '/' + file : prefix + file,
       arguments: [],
       print: (t) => console.log('[uzdoom]', t),
       printErr: (t) => console.warn('[uzdoom]', t),
@@ -32,7 +37,7 @@ function loadEngine (canvas, onExit, onStatus) {
     }
     window.Module = Module
     const script = document.createElement('script')
-    script.src = 'uzdoom.js'
+    script.src = ENGINE + 'uzdoom.js'
     script.onerror = () => reject(new Error('The engine did not load.'))
     document.body.append(script)
   })

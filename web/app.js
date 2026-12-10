@@ -148,7 +148,8 @@ function cameBack () {
 async function online () {
   if (!hyper || !hyper.room) throw new Error('Playing with others needs HyperBrowser.')
   if (!state.net) {
-    state.build = (await folder.sha256(await (await fetch('uzdoom.wasm')).arrayBuffer())).slice(0, 16)
+    // build.txt: the threaded engine's hash, which the build without threads (phones) answers to as well
+    state.build = (await (await fetch('build.txt')).text()).trim()
     state.net = state.net || lobby({
       hyper,
       build: state.build,

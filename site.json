@@ -5,5 +5,112 @@
   "permissions": [
     "space",
     "contacts"
-  ]
+  ],
+  "controls": {
+    "elements": [
+      {
+        "id": "move",
+        "type": "stick",
+        "x": 13,
+        "y": 72,
+        "size": 36,
+        "output": {
+          "keys": [
+            "KeyW",
+            "KeyA",
+            "KeyS",
+            "KeyD"
+          ]
+        }
+      },
+      {
+        "id": "look",
+        "type": "trackball",
+        "x": 58,
+        "y": 50,
+        "size": 70,
+        "output": {
+          "look": true
+        }
+      },
+      {
+        "id": "fire",
+        "type": "button",
+        "x": 93.5,
+        "y": 74,
+        "size": 15,
+        "label": "Fire",
+        "output": {
+          "key": "ControlLeft"
+        },
+        "drag": "look"
+      },
+      {
+        "id": "use",
+        "type": "button",
+        "x": 84.5,
+        "y": 74,
+        "size": 15,
+        "label": "Use",
+        "output": {
+          "key": "Space"
+        }
+      },
+      {
+        "id": "run",
+        "type": "button",
+        "x": 84.5,
+        "y": 52,
+        "size": 15,
+        "label": "Run",
+        "output": {
+          "key": "ShiftLeft"
+        }
+      },
+      {
+        "id": "w1",
+        "type": "button",
+        "x": 93.5,
+        "y": 52,
+        "size": 15,
+        "label": "1",
+        "output": {
+          "key": "Digit1"
+        }
+      },
+      {
+        "id": "w2",
+        "type": "button",
+        "x": 84.5,
+        "y": 30,
+        "size": 15,
+        "label": "2",
+        "output": {
+          "key": "Digit2"
+        }
+      },
+      {
+        "id": "w3",
+        "type": "button",
+        "x": 93.5,
+        "y": 30,
+        "size": 15,
+        "label": "3",
+        "output": {
+          "key": "Digit3"
+        }
+      },
+      {
+        "id": "menu",
+        "type": "button",
+        "x": 50,
+        "y": 8,
+        "size": 10,
+        "label": "Menu",
+        "output": {
+          "key": "Escape"
+        }
+      }
+    ]
+  }
 }
