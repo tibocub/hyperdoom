@@ -36,7 +36,7 @@
       {
         "id": "fire",
         "type": "button",
-        "x": 93.5,
+        "x": 75.5,
         "y": 74,
         "size": 15,
         "label": "Fire",
@@ -59,7 +59,7 @@
       {
         "id": "jump",
         "type": "button",
-        "x": 75.5,
+        "x": 93.5,
         "y": 74,
         "size": 15,
         "label": "Jump",
