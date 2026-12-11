@@ -41,7 +41,7 @@
         "size": 15,
         "label": "Fire",
         "output": {
-          "key": "ControlLeft"
+          "mouse": 0
         },
         "drag": "look"
       },
@@ -79,36 +79,25 @@
         }
       },
       {
-        "id": "w1",
+        "id": "prev",
         "type": "button",
         "x": 93.5,
         "y": 52,
         "size": 15,
-        "label": "1",
+        "label": "Prev",
         "output": {
-          "key": "Digit1"
+          "wheel": -1
         }
       },
       {
-        "id": "w2",
+        "id": "next",
         "type": "button",
         "x": 84.5,
         "y": 30,
         "size": 15,
-        "label": "2",
+        "label": "Next",
         "output": {
-          "key": "Digit2"
-        }
-      },
-      {
-        "id": "w3",
-        "type": "button",
-        "x": 93.5,
-        "y": 30,
-        "size": 15,
-        "label": "3",
-        "output": {
-          "key": "Digit3"
+          "wheel": 1
         }
       },
       {
