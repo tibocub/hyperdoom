@@ -1,4 +1,5 @@
 // The menu: tabs Play (profiles), Library, Lobbies, Settings.
+import './peer-rooms.js' // first: it makes window.hyper where there is none
 import * as folder from './folder.js'
 import { run, toggleFullscreen } from './game.js'
 import { lobby } from './net.js'
@@ -166,7 +167,7 @@ async function online () {
 }
 
 // A redraw would take the caret out of a field being typed in.
-const typing = () => !!document.activeElement?.matches('input:not([type=checkbox])')
+const typing = () => !!document.activeElement?.matches('textarea, input:not([type=checkbox])')
 
 async function readFriends () {
   const list = await hyper.contacts.list()
@@ -285,9 +286,20 @@ function libraryTab () {
       : h('p', { class: 'dim' }, empty))
   return [
     noFolder(),
-    state.folder === 'ok' && h('div', { class: 'row' },
-      h('span', { class: 'grow' }, 'Drop files into your folder “' + folder.folderName() + '”, then come back here.'),
-      button('Rescan', reload)),
+    folder.inBrowser
+      ? h('div', { class: 'row' },
+        h('span', { class: 'grow' }, 'Your files are kept by this browser. Add:'),
+        ...[['wads', 'Games…'], ['mods', 'Mods…'], ['music', 'SoundFonts…']].map(([dir, label]) => {
+          const input = h('input', { type: 'file', multiple: true, hidden: true, onchange: (e) => act(async () => {
+            const skipped = await folder.addFiles(dir, [...e.target.files])
+            if (skipped.length) say('Not the right kind of file for ' + dir + ': ' + skipped.join(', '))
+            await reload()
+          }) })
+          return [input, button(label, () => input.click())]
+        }))
+      : state.folder === 'ok' && h('div', { class: 'row' },
+        h('span', { class: 'grow' }, 'Drop files into your folder “' + folder.folderName() + '”, then come back here.'),
+        button('Rescan', reload)),
     list('Games (IWADs)', 'wads', state.library.wads, ''),
     list('Mods', 'mods', state.library.mods, 'None yet: .wad, .pk3, .pk7, .zip, .deh or .bex files.'),
     list('SoundFonts', 'music', state.library.music, 'None: .sf2 files change how the music sounds. Music packs (.pk3) are mods.')
@@ -325,12 +337,40 @@ function gameRow (net, device, game, friend) {
       : button('Join', () => { state.invite = null; return net.join(device, have()) }, { disabled: other || missing.length > 0 }))
 }
 
+// Without HyperBrowser, players pair by copying a code each way (peer-rooms.js).
+const pair = { offer: '', reply: '', code: '', answer: '' }
+function pairing () {
+  const area = (key, attrs) => h('textarea', { rows: 3, spellcheck: 'false', value: pair[key], oninput: (e) => { pair[key] = e.target.value.trim() }, ...attrs })
+  const copy = (text) => button('Copy', async () => { await navigator.clipboard.writeText(text); say('Copied.') })
+  return h('section', null,
+    h('h2', null, 'Connect to a player'),
+    h('p', { class: 'dim' }, 'No lobby here: one of you makes an invitation and sends it (chat, mail...), the other pastes it and sends back a reply. ' +
+      hyper.manual.peers + ' connected.'),
+    h('div', { class: 'columns' },
+      h('div', null,
+        h('h3', null, 'Invite someone'),
+        button('Make invitation', async () => { pair.offer = await hyper.manual.offer(); render() }),
+        pair.offer && [area('offer', { readonly: true, value: pair.offer }), copy(pair.offer),
+          h('label', null, 'Their reply', area('reply')),
+          button('Connect', async () => { await hyper.manual.finish(pair.reply); pair.offer = pair.reply = ''; say('Connecting…'); render() })]),
+      h('div', null,
+        h('h3', null, 'Got an invitation?'),
+        h('label', null, 'Paste it here', area('code')),
+        button('Make reply', async () => { pair.answer = await hyper.manual.accept(pair.code); pair.code = ''; render() }),
+        pair.answer && [area('answer', { readonly: true, value: pair.answer }), copy(pair.answer), h('p', { class: 'dim' }, 'Send this back. You are connected when they press Connect.')])),
+    h('label', null, h('input', { type: 'checkbox', checked: localStorage.getItem('stun') !== 'off', onchange: (e) => { store('stun', e.target.checked ? 'on' : 'off') } }),
+      ' Use a public STUN server (Google’s): needed to connect across the internet, and it sees your IP address. Applies to the next code you make.'))
+}
+
 function lobbiesTab () {
   const net = state.net
   if (!net || !net.open) {
     return [h('section', null,
-      h('p', null, 'Play with everyone who has this app open. It takes your main identity: anonymous ones can’t.'),
-      button('Go online', async () => { await online(); render() }, { class: 'big' }))]
+      hyper.manual
+        ? h('p', null, 'Play with the people you connect to below.')
+        : h('p', null, 'Play with everyone who has this app open. It takes your main identity: anonymous ones can’t.'),
+      button('Go online', async () => { await online(); render() }, { class: 'big' })),
+    hyper.manual && pairing()]
   }
   const profile = current()
   const friendOf = (device) => !!net.peers.get(device)?.identity && state.friends.has(net.peers.get(device).identity)
@@ -388,6 +428,7 @@ function lobbiesTab () {
         ? h('ul', null, shown.map((g) => gameRow(net, g.device, g.game, g.friend)))
         : h('p', { class: 'dim' }, all.length ? all.length + ' game(s) hidden by the filters.' : 'No games yet.')),
     host,
+    hyper.manual && pairing(),
     h('section', null,
       h('h2', null, 'In the lobby'),
       net.peers.size
@@ -401,7 +442,9 @@ function lobbiesTab () {
 
 function settingsTab () {
   return [
-    h('section', null,
+    folder.inBrowser ? h('section', null,
+      h('h2', null, 'Game files'),
+      h('p', null, 'Games, mods, settings and saves are kept by this browser. Add files in the Library tab.')) : h('section', null,
       h('h2', null, 'Game folder'),
       h('p', null, state.folder === 'ok' ? 'Using “' + folder.folderName() + '”.' : state.folder === 'lost' ? 'The folder picked before can’t be used.' : 'None picked.'),
       h('p', { class: 'dim' }, 'It holds wads/ (games), mods/, music/ (SoundFonts) and profiles/ (settings and saves). Make one for this, such as “Doom”: your home folder is refused. Copy files in; links to files elsewhere don’t work.'),
@@ -426,7 +469,7 @@ function render () {
     else b.removeAttribute('aria-current')
   }
   // keep the keyboard where it was: the same control of the redrawn tab
-  const controls = () => [...document.querySelectorAll('main button, main input, main select')]
+  const controls = () => [...document.querySelectorAll('main button, main input, main select, main textarea')]
   const named = (el) => el.tagName + (el.getAttribute('aria-label') || el.closest('label')?.firstChild.textContent || (el.tagName === 'BUTTON' ? el.textContent : ''))
   const focused = controls().indexOf(document.activeElement)
   const was = focused >= 0 ? named(document.activeElement) : ''

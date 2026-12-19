@@ -4,6 +4,10 @@ import { BUNDLED, EXTENSIONS, readProfile } from './lib.js'
 const DIRS = ['wads', 'mods', 'music', 'profiles']
 let root = null
 
+// Without HyperBrowser there is no folder to pick (Peersky refuses pages one): the page's own storage plays that part
+// and the Library tab fills it.
+export const inBrowser = !window.hyper
+
 function handles (mode, run) {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open('hyperdoom', 1)
@@ -23,10 +27,15 @@ async function use (handle) {
   root = handle
 }
 
-export const folderName = () => root && root.name
+export const folderName = () => root && (inBrowser ? 'this browser' : root.name)
 
 // The folder picked before, if we may still use it. Returns '' | 'ok' | 'lost'.
 export async function restore () {
+  if (inBrowser) {
+    await use(await navigator.storage.getDirectory())
+    navigator.storage.persist?.() // or the browser may clear it when space is short
+    return 'ok'
+  }
   const handle = await handles('readonly', (s) => s.get('root'))
   if (!handle) return ''
   try {
@@ -48,6 +57,18 @@ async function entries (dir) {
   const out = []
   for await (const [name, handle] of dir.entries()) out.push([name, handle])
   return out.sort((a, b) => a[0].localeCompare(b[0]))
+}
+
+// Copies the person's files into wads/, mods/ or music/. Returns the names it left out for their extension.
+export async function addFiles (dir, files) {
+  const target = await root.getDirectoryHandle(dir, { create: true })
+  const skipped = []
+  for (const file of files) {
+    if (!EXTENSIONS[dir].test(file.name)) { skipped.push(file.name); continue }
+    const w = await (await target.getFileHandle(file.name, { create: true })).createWritable()
+    await file.stream().pipeTo(w)
+  }
+  return skipped
 }
 
 const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')

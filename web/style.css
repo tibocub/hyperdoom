@@ -35,7 +35,7 @@ p { margin: 0 0 8px; }
 .friend { color: var(--green); font-weight: bold; }
 #status { min-height: 20px; margin: 8px 0; color: var(--gold); }
 
-button, input, select { font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); padding: 2px 8px; min-height: 28px; }
+button, input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); padding: 2px 8px; min-height: 28px; }
 button { cursor: pointer; box-shadow: 2px 2px 0 #000; }
 button:hover:enabled { border-color: var(--gold); color: var(--gold); }
 button:active:enabled { transform: translate(2px, 2px); box-shadow: none; }
@@ -64,3 +64,4 @@ canvas { width: 100vw; height: 100vh; display: block; image-rendering: pixelated
 #fullscreen { position: fixed; top: 8px; right: 8px; opacity: .45; }
 #fullscreen:hover, #fullscreen:focus-visible { opacity: 1; }
 #loading { position: fixed; left: 16px; bottom: 16px; margin: 0; color: var(--gold); }
+textarea { width: 100%; box-sizing: border-box; display: block; margin: 4px 0; font-size: 0.8em; resize: vertical; }
